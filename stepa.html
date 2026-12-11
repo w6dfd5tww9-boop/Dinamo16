@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет — Степа</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f7f6; color: #333; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, #0050a0, #0078d4); color: white; padding: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,80,160,0.3); }
+        .header h1 { margin: 0; font-size: 28px; }
+        .header .role { font-size: 16px; opacity: 0.9; }
+        .header .emoji { font-size: 60px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .stat-card { background: white; padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .stat-card .value { font-size: 32px; font-weight: bold; color: #0050a0; }
+        .stat-card .label { font-size: 14px; color: #666; margin-top: 5px; }
+        .section { background: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .section h2 { margin-top: 0; color: #0050a0; border-bottom: 2px solid #eef2f5; padding-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 10px; text-align: center; border-bottom: 1px solid #eef2f5; font-size: 14px; }
+        th { background: #f8f9fa; color: #555; font-weight: 600; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 10px; font-weight: bold; font-size: 12px; color: white; }
+        .bg-green { background: #2e7d32; }
+        .bg-blue { background: #1976d2; }
+        .bg-gray { background: #e0e0e0; color: #333; }
+        .tests-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; }
+        .test-item { background: #f8f9fa; padding: 10px; border-radius: 8px; text-align: center; }
+        .test-item .val { font-weight: bold; font-size: 18px; color: #0050a0; }
+        .test-item .lbl { font-size: 12px; color: #777; }
+        .rec-list { padding-left: 20px; color: #444; line-height: 1.6; }
+        .back-btn { display: inline-block; margin-bottom: 20px; color: #0050a0; text-decoration: none; font-weight: bold; }
+        .back-btn:hover { text-decoration: underline; }
+        canvas { max-height: 300px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">← Назад к команде</a>
+        
+        <div class="header">
+            <div>
+                <h1>Степа</h1>
+                <div class="role">Игрок</div>
+            </div>
+            <div class="emoji">⚡</div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card"><div class="value">0</div><div class="label">Средняя оценка</div></div>
+            <div class="stat-card"><div class="value">0</div><div class="label">Голы</div></div>
+            <div class="stat-card"><div class="value">0</div><div class="label">Передачи</div></div>
+            <div class="stat-card"><div class="value">0'</div><div class="label">Минуты</div></div>
+        </div>
+
+        <div class="section">
+            <h2>📈 Динамика оценок</h2>
+            <canvas id="ratingChart"></canvas>
+        </div>
+
+        <div class="section">
+            <h2>📋 История матчей</h2>
+            <div style="overflow-x: auto;">
+                <table>
+                    <tr><th>Дата</th><th>Соперник</th><th>Счёт</th><th>Мин</th><th>Голы</th><th>Пас</th><th>Оценка</th></tr>
+                    <tr><td colspan='7' style='text-align:center; color:#888;'>Статистика матчей пока не добавлена</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>💪 Физические тесты</h2>
+            <div class="tests-grid">
+                <div class="test-item"><div class="val">15-8</div><div class="lbl">YO-YO</div></div>
+                <div class="test-item"><div class="val">8.15</div><div class="lbl">Челнок 3х10</div></div>
+                <div class="test-item"><div class="val">-</div><div class="lbl">30 м (сек)</div></div>
+                <div class="test-item"><div class="val">-</div><div class="lbl">Отжимания</div></div>
+                <div class="test-item"><div class="val">-</div><div class="lbl">Жонглирование</div></div>
+                <div class="test-item"><div class="val">-</div><div class="lbl">Ловкость</div></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🎯 Рекомендации тренера</h2>
+            <ul class="rec-list">
+                <li>Улучшение выносливости</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('ratingChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ["\u041d\u0435\u0442 \u0434\u0430\u043d\u043d\u044b\u0445"],
+                datasets: [{
+                    label: 'Оценка за матч',
+                    data: [0],
+                    borderColor: '#0050a0',
+                    backgroundColor: 'rgba(0, 80, 160, 0.1)',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#0078d4',
+                    pointRadius: 5,
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { min: 0, max: 10, ticks: { stepSize: 1 } }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
